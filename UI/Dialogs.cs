@@ -279,10 +279,13 @@ namespace CouchBratan.UI
                 rows.Add(new TextRow("Процесс для отслеживания", () => e.WatchProcess, v => e.WatchProcess = v,
                     "Имя процесса игры без .exe (можно несколько через запятую). Пусто — определять автоматически. Нужно, если лаунчер не замечает закрытие игры.") { Placeholder = "автоматически" });
                 rows.Add(new TextRow("Steam AppID", () => e.SteamAppId > 0 ? e.SteamAppId.ToString() : "", v => e.SteamAppId = int.TryParse(v, out var n) ? n : 0,
-                    "Номер игры в Steam. Нужен для запуска через Steam и официальных обложек.") { Placeholder = "нет" });
+                    "Номер игры в магазине Steam (store.steampowered.com/app/НОМЕР). Нужен для запуска через Steam и официальных обложек. ID SteamGridDB сюда не вписывайте — для него поле ниже.") { Placeholder = "нет" });
             }
 
             rows.Add(new HeaderRow("Оформление"));
+            if (!site)
+                rows.Add(new TextRow("ID SteamGridDB", () => e.SgdbId > 0 ? e.SgdbId.ToString() : "", v => e.SgdbId = ArtService.ParseSgdbId(v),
+                    "Номер или ссылка на страницу игры на SteamGridDB, например steamgriddb.com/game/5309313. Пусто — искать по названию. После ввода нажмите «Загрузить оформление автоматически».") { Placeholder = "по названию" });
             rows.Add(new ButtonRow("Обложка плитки", () => PickImage("cover"), () => ArtName(e.Cover), "Выбрать свою картинку", ""));
             rows.Add(new ButtonRow("Фон баннера", () => PickImage("hero"), () => ArtName(e.Hero), "Широкая картинка для верхнего баннера и фона", ""));
             rows.Add(new ButtonRow("Логотип", () => PickImage("logo"), () => ArtName(e.Logo), "Прозрачный PNG с названием игры", ""));

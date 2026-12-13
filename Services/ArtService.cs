@@ -183,12 +183,39 @@ namespace CouchBratan.Services
             return data.Clone();
         }
 
+        /// <summary>Достаёт ID SteamGridDB из числа или ссылки вида steamgriddb.com/game/5309313/heroes.</summary>
+        public static int ParseSgdbId(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return 0;
+            var m = System.Text.RegularExpressions.Regex.Match(text, @"game/(\d+)");
+            if (m.Success) return int.Parse(m.Groups[1].Value);
+            return int.TryParse(text.Trim(), out var n) && n > 0 ? n : 0;
+        }
+
         private static async Task<int?> SgdbGameId(LibraryItem item)
         {
+            if (item.SgdbId > 0)
+            {
+                var g = await SgdbGet($"/games/id/{item.SgdbId}");
+                if (g.HasValue && g.Value.ValueKind == JsonValueKind.Object) return item.SgdbId;
+                Log.Info($"SteamGridDB: ID {item.SgdbId} для «{item.Name}» не найден");
+            }
             if (item.IsSteam)
             {
                 var d = await SgdbGet($"/games/steam/{item.SteamAppId}");
                 if (d.HasValue && d.Value.ValueKind == JsonValueKind.Object && d.Value.TryGetProperty("id", out var id)) return id.GetInt32();
+                // Номер вписан вручную и в Steam такой игры нет — возможно, это ID SteamGridDB в поле Steam AppID
+                if (item.SgdbId == 0 && string.IsNullOrEmpty(item.SteamInstallDir))
+                {
+                    var g = await SgdbGet($"/games/id/{item.SteamAppId}");
+                    if (g.HasValue && g.Value.ValueKind == JsonValueKind.Object)
+                    {
+                        Log.Info($"«{item.Name}»: {item.SteamAppId} — это ID SteamGridDB, а не Steam AppID; переношу в нужное поле");
+                        item.SgdbId = item.SteamAppId;
+                        item.SteamAppId = 0;
+                        return item.SgdbId;
+                    }
+                }
             }
             var s = await SgdbGet("/search/autocomplete/" + Uri.EscapeDataString(item.Name));
             if (s.HasValue && s.Value.ValueKind == JsonValueKind.Array && s.Value.GetArrayLength() > 0)

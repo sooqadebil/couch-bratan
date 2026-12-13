@@ -16,6 +16,8 @@ namespace CouchBratan.Core
         public bool RunAsAdmin { get; set; }
         public string WatchProcess { get; set; } = "";
         public int SteamAppId { get; set; }
+        /// <summary>ID игры на SteamGridDB (steamgriddb.com/game/ID); 0 — искать автоматически.</summary>
+        public int SgdbId { get; set; }
         public string SteamInstallDir { get; set; } = "";
         public string Url { get; set; } = "";
         public string Cover { get; set; } = "";
